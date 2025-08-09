@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}📄 Upload Document{% endblock %}
+
+{% block content %}
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f8f8f8;
+      color: #333;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h2 {
+      font-size: 28px;
+      color: #b91c1c;
+      text-align: left;
+      margin: 20px 40px;
+    }
+    .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      border: 2px solid #b91c1c;
+    }
+    .upload-box, .criteria-box {
+      flex: 1;
+      padding: 20px;
+    }
+    .upload-box {
+      border-right: 2px solid #b91c1c;
+      text-align: center;
+    }
+    .criteria-box {
+      text-align: left;
+      padding-left: 30px;
+    }
+    .file-upload {
+      border: 2px dashed #b91c1c;
+      padding: 40px;
+      border-radius: 10px;
+      background: #f8f8f8;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 70%;
+      height: 150px;
+    }
+    input[type="file"] {
+      margin: 15px 0;
+      padding: 12px;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      width: 100%;
+      font-family: 'Times New Roman', serif;
+      background: rgba(255, 255, 255, 0.5);
+      transition: all 0.3s ease;
+    }
+    .file-label {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .criteria {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .criteria li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      margin-bottom: 8px;
+      padding: 10px;
+      border: 2px solid #b91c1c;
+      border-radius: 8px;
+      background: #f8f8f8;
+    }
+    .criteria img {
+      max-width: 100px;
+      border-radius: 8px;
+    }
+    .upload-preview img {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 2px solid #b91c1c;
+      margin-top: 10px;
+    }
+    input[type="submit"] {
+      background: #b91c1c;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 10px;
+    }
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .upload-box {
+        border-right: none;
+        border-bottom: 2px solid #b91c1c;
+        padding-bottom: 20px;
+      }
+      .criteria-box {
+        padding-left: 0;
+      }
+    }
+  </style>
+
+  <h2>📄 Upload Your Document</h2>
+  <div class="container">
+    <div class="upload-box">
+      <form method="post" action="{{ url_for('upload_document') }}" enctype="multipart/form-data">
+        <label class="file-label">📂 Select file:</label>
+        <input type="file" name="document" required><br><br>
+        <input type="submit" value="🚀 Upload Document">
+      </form>
+    </div>
+    <div class="criteria-box">
+      <ul class="criteria">
+        <li>📂 Accepted formats: JPG, PNG, PDF</li>
+        <li>📏 Maximum file size: 2MB</li>
+        <li>🔍 Ensure the document is clear and readable</li>
+      </ul>
+      <!-- <img src="{{ url_for('static', filename='images/upload.avif') }}" alt=""> -->
+    </div>
+  </div>
+
+  <!-- <script>
+    document.querySelector('input[type="file"]').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById('previewImage');
+          img.src = e.target.result;
+          img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  </script> -->
+{% endblock %}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vital-Sync</title>
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+           /* 💬 Chatbot */
+           #chatbox {
+            display: none;
+            position: fixed;
+            right: 3rem;
+            bottom: 3rem;
+            width: 380px;
+            background: linear-gradient(135deg, #ff4b5c, #ffecec);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: popIn 0.5s ease-in-out;
+        }
+
+        .chat-header {
+            background: #ff002b;
+            color: white;
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        .chat-header button {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: white;
+            cursor: pointer;
+        }
+
+        #chatMessages {
+            height: 400px;
+            padding: 1rem;
+            overflow-y: auto;
+            border-bottom: 1px solid #eee;
+            background: #ffffff;
+        }
+
+        #chatInput {
+            display: flex;
+            padding: 1rem;
+            background: #fff;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        #userInput {
+            width: 80%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        #userInput:focus {
+            border-color: #ff002b;
+        }
+
+        #sendButton {
+            width: 20%;
+            background: #ff002b;
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        #sendButton:hover {
+            background: #b3001b;
+        }
+
+
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+    
+    <header class="flex justify-between items-center p-5 bg-white shadow-md">
+        <h1 class="text-2xl font-bold text-red-600">❤ Vital-Sync</h1>
+        <nav class="flex items-center space-x-6">
+            <a href="{{ url_for('home') }}" class="text-gray-700 hover:text-red-500">Home</a>
+            <a href="{{ url_for('register') }}" class="text-gray-700 hover:text-red-500">Register📝</a>
+            <a href="{{ url_for('login') }}" class="text-gray-700 hover:text-red-500">Login🔑</a>
+            {% if session.get('email') %}
+                <a href="{{ url_for('upload_document') }}" class="text-gray-700 hover:text-red-500">Upload Document📂</a>
+                <a href="{{ url_for('analytics') }}" class="text-gray-700 hover:text-red-500">Analytics📊</a>
+                <button onclick="toggleChat()" class="text-gray-700 hover:text-red-500">Chat💬</button>
+            {% endif %}
+        </nav>
+        <div>
+            {% if session.get('email') %}
+                <span class="text-gray-700">Welcome, {{ session['email'] }} 👋</span>
+                <a href="{{ url_for('logout') }}" class="ml-4 text-gray-700 hover:text-red-500">Logout🚪</a>
+            {% endif %}
+        </div>
+    </header>
+  
+    <section class="text-center my-10">
+        <h2 class="text-4xl font-bold">Save Lives Through Organ Donation</h2>
+        <p class="text-lg text-gray-600 mt-3">Join our secure platform connecting donors with recipients, powered by blockchain for transparency.</p>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6 px-10">
+        <div class="p-5 bg-white shadow-md rounded-lg flex flex-col items-center">
+            <span class="text-4xl text-red-500">🛡</span>
+            <h3 class="text-xl font-semibold mt-2">Secure Verification</h3>
+            <p class="text-gray-600 text-center">Government ID verification ensures authenticity of users.</p>
+        </div>
+        <div class="p-5 bg-white shadow-md rounded-lg flex flex-col items-center">
+            <span class="text-4xl text-red-500">📈</span>
+            <h3 class="text-xl font-semibold mt-2">Smart Matching</h3>
+            <p class="text-gray-600 text-center">Advanced algorithms ensure optimal donor-recipient matches.</p>
+        </div>
+        <div class="p-5 bg-white shadow-md rounded-lg flex flex-col items-center">
+            <span class="text-4xl text-red-500">🔗</span>
+            <h3 class="text-xl font-semibold mt-2">Transparent Process</h3>
+            <p class="text-gray-600 text-center">Blockchain-based tracking provides transparency.</p>
+        </div>
+    </section>
+
+    <section class="text-center bg-red-50 p-10 mt-10">
+        <h3 class="text-2xl font-bold">Making a Difference</h3>
+        <p class="text-gray-600 mt-2">Every organ donation can save up to 8 lives. Join our mission.</p>
+        <div class="flex justify-center gap-10 mt-5 text-red-500 font-bold text-xl">
+            <span>1000+<br><small class="text-gray-600">Registered Donors</small></span>
+            <span>500+<br><small class="text-gray-600">Successful Matches</small></span>
+            <span>98%<br><small class="text-gray-600">Verification Rate</small></span>
+        </div>
+    </section>
+
+    <section class="mt-10 px-10">
+        <h3 class="text-3xl font-bold text-center">Government Policies & Medical Insurance Blogs</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-5">
+            <div class="p-5 bg-white shadow-md rounded-lg">
+               <img src="{{ url_for('static', filename='images/pic1.jpg') }}" alt="Image"
+ class="w-full h-44 object-cover rounded-lg">
+                <h4 class="text-xl font-semibold mt-3">Understanding Health Insurance</h4>
+                <p class="text-gray-600 mt-2">Learn about different types of health insurance plans.</p>
+                <a href="https://www.policybazaar.com/" target="_blank" class="text-red-500 font-bold">Read more →</a>
+            </div>
+            <div class="p-5 bg-white shadow-md rounded-lg">
+                <img src="{{ url_for('static', filename='images/pic2.avif') }}" alt="Image"
+                class="w-full h-44 object-cover rounded-lg">
+                <h4 class="text-xl font-semibold mt-3">Insurance Benefits for Donors</h4>
+                <p class="text-gray-600 mt-2">Know how donors get medical coverage and tax benefits.</p>
+                <a href="https://www.india.gov.in/organ-donation" target="_blank" class="text-red-500 font-bold">Read more →</a>
+            </div>
+            <div class="p-5 bg-white shadow-md rounded-lg">
+                <img src="{{ url_for('static', filename='images/pic3.avif') }}" alt="Image"
+                class="w-full h-44 object-cover rounded-lg">
+                <h4 class="text-xl font-semibold mt-3">Choosing the Right Plan</h4>
+                <p class="text-gray-600 mt-2">Tips on selecting the best health coverage for your needs.</p>
+                <a href="https://www.irda.gov.in/" target="_blank" class="text-red-500 font-bold">Read more →</a>
+            </div>
+            <div class="p-5 bg-white shadow-md rounded-lg">
+                <img src="{{ url_for('static', filename='images/pic4.avif') }}" alt="Image"
+                class="w-full h-44 object-cover rounded-lg">
+                <h4 class="text-xl font-semibold mt-3">Government Policies on Organ Donation</h4>
+                <p class="text-gray-600 mt-2">Explore organ donation policies and legal frameworks.</p>
+                <a href="https://www.notto.gov.in/" target="_blank" class="text-red-500 font-bold">Read more →</a>
+            </div>
+            <div class="p-5 bg-white shadow-md rounded-lg">
+                <img src="{{ url_for('static', filename='images/pic5.avif') }}" alt="Image"
+                class="w-full h-44 object-cover rounded-lg">
+                <h4 class="text-xl font-semibold mt-3">Raising Awareness</h4>
+                <p class="text-gray-600 mt-2">Importance of organ donation and awareness campaigns.</p>
+                <a href="https://www.mohfw.gov.in/" target="_blank" class="text-red-500 font-bold">Read more →</a>
+            </div>
+            <div class="p-5 bg-white shadow-md rounded-lg">
+                <img src="{{ url_for('static', filename='images/pic6.avif') }}" alt="Image"
+                class="w-full h-44 object-cover rounded-lg">
+                <h4 class="text-xl font-semibold mt-3">Rights of Organ Donors</h4>
+                <p class="text-gray-600 mt-2">Know your rights as a donor and recipient.</p>
+                <a href="https://transplantindia.org/" target="_blank" class="text-red-500 font-bold">Read more →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot interface -->
+    <div id="chatbox">
+        <div class="chat-header">
+            <span>Health Assistant 🩺</span>
+            <button onclick="toggleChat()">×</button>
+        </div>
+        <div id="chatMessages"></div>
+        <div id="chatInput">
+            <input type="text" id="userInput" placeholder="Ask about health insurance...">
+            <button id="sendButton" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+
+    <script>
+        // Chatbot functionality
+        const insuranceQAs = [
+            ["What does my insurance cover?", "Your plan includes coverage for:<br>✅ Hospital stays 🏥<br>✅ Specialist visits 👨‍⚕️<br>✅ Emergency care 🚨<br>✅ Prescription medications 💊<br>✅ Preventive care 🩺<br><br><b>Tip:</b> <a href='https://www.aetna.com/individuals-families/find-a-doctor.html' target='_blank'>🔍 Find a Provider</a>"],
+            ["How do I file an insurance claim?", "Follow these steps:<br>1️⃣ Upload documents 📄<br>2️⃣ AI verification 🤖<br>3️⃣ Approval within 24-48 hours ✅<br>4️⃣ Payment deposited 💸<br><br><b>Need help?</b> <a href='https://www.assurant.com/claims-and-support' target='_blank'>📌 Contact Support</a>"],
+            ["Do I need prior authorization for treatments?", "Required for:<br>✅ Surgeries 🩺<br>✅ MRIs & CT scans 📸<br>✅ Specialized treatments 💊<br><br>🔹 <a href='https://www.aetna.com/individuals-families/view-coverage.html' target='_blank'>📋 Check Here</a>"],
+            ["How can I check my insurance claim status?", "📍 Track your claim: <a href='https://www.assurant.com/claims-and-support' target='_blank'>📍 Check Status</a>"],
+            ["Where can I download my Explanation of Benefits (EOB)?", "📄 Download your EOB from your account: <a href='https://www.aetna.com/individuals-families/view-coverage.html' target='_blank'>📜 View EOB</a>"],
+            ["How do I get my digital insurance ID card?", "📱 Get your digital ID card: <a href='https://www.aetna.com/individuals-families/id-card.html' target='_blank'>📜 View ID Card</a>"],
+            ["What are my copay amounts?", "💵 Copays vary:<br>✔ Doctor: $30<br>✔ Specialist: $50<br>✔ ER: $250<br>✔ Urgent Care: $75<br><br>🔹 <a href='https://www.aetna.com/individuals-families/view-coverage.html' target='_blank'>💰 Check Costs</a>"],
+            ["Does my insurance work out of state?", "🌍 HMO: Emergency only. PPO: Higher copays apply.<br><br>🔹 <a href='https://www.aetna.com/individuals-families/find-a-doctor.html' target='_blank'>🔍 Search Network</a>"],
+            ["Does my insurance cover alternative medicine?", "🧘‍♂️ Some plans cover chiropractic, acupuncture, therapy.<br><br>🔹 <a href='https://www.aetna.com/individuals-families/view-coverage.html' target='_blank'>📜 View Coverage</a>"],
+            ["Can I change my insurance plan?", "🔄 You can switch plans:<br>✔ Open Enrollment (Nov 1 - Dec 15).<br>✔ Qualifying life event.<br><br>🔹 <a href='https://www.aetna.com/individuals-families/view-coverage.html' target='_blank'>🔄 Change Plan</a>"],
+            ["What happens if I miss a payment?", "⚠️ 30-day grace period. After that, coverage may be suspended.<br><br>🔹 <a href='https://www.assurant.com/claims-and-support' target='_blank'>📌 Contact Billing Support</a>"]
+        ];
+
+    
+       
+    
+        function toggleChat() {
+            const chatbox = document.getElementById('chatbox');
+            chatbox.style.display = chatbox.style.display === 'block' ? 'none' : 'block';
+        }
+    
+        function sendMessage() {
+            const userInput = document.getElementById('userInput').value.trim();
+            const chatMessages = document.getElementById('chatMessages');
+    
+            if (userInput === '') return;
+    
+            // Add user message
+            chatMessages.innerHTML += `<div class="message user">${userInput} 🙋‍♂️</div>`;
+    
+            // Search for exact match response
+            let response = "Hmm, let me check... 🤔";
+            for (let i = 0; i < insuranceQAs.length; i++) {
+                if (userInput === insuranceQAs[i][0]) { // Full question matching
+                    response = insuranceQAs[i][1];
+                    break;
+                }
+            }
+    
+            // Display bot response
+            setTimeout(() => {
+                chatMessages.innerHTML += `<div class="message bot">${response} 🩺</div>`;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 500);
+    
+            document.getElementById('userInput').value = '';
+        }
+    
+        // Enter key handler
+        document.getElementById('userInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    
+    </script>
+    
+    
+</body>
+</html>

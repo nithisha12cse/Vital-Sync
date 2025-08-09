@@ -1,0 +1,11 @@
+--------------------------------------------------
+GOVERNMENT OF EXAMPLELAND
+IDENTIFICATION CARD
+--------------------------------------------------
+Name           : John Doe
+Date of Birth  : 1990-01-01
+ID Number      : 123456789
+Address        : 1234 Example Street, Sample City, EX 56789
+Issue Date     : 2020-01-01
+Expiration Date: 2030-01-01
+--------------------------------------------------

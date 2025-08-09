@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"/>
+    
+    <style>
+        /* Page Styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        h2 {
+            color: #0066cc;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: auto;
+        }
+        .result-box {
+            background: #e6f7ff;
+            padding: 15px;
+            border-left: 5px solid #0066cc;
+            border-radius: 8px;
+            text-align: left;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+        .map-container {
+            margin: 20px 0;
+        }
+        .btn {
+            background: #0066cc;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: inline-block;
+            margin: 10px;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background: #004999;
+        }
+        
+        /* Animation Box */
+        .animation-container {
+            margin: 20px 0;
+        }
+        .animation-box {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #ffcc00;
+            border-radius: 8px;
+            font-weight: bold;
+            animation: fadeIn 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes fadeIn {
+            0% { opacity: 0.5; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <h2>Prediction Result</h2>
+
+    <!-- Result Details -->
+    <div class="container">
+        <div class="result-box">
+            <p><strong>Predicted Location:</strong> {{ prediction }}</p>
+            <p><strong>Matching Score:</strong> 98% (Highly Suitable)</p>
+            <p><strong>Expected Time of Arrival:</strong> 2 Hours</p>
+        </div>
+
+        <div class="animation-container">
+            <p class="animation-box">🚑 Your organ is on its way! Stay prepared! 💙</p>
+        </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map" class="map-container" style="height: 500px; width: 100%;"></div>
+
+    <!-- Load Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+        // Initialize Map
+        const map = L.map('map').setView([13.0827, 80.2707], 12);
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Location Data
+        const locations = {
+            'Adyar': [13.0005, 80.2642],
+            'Anna Nagar': [13.0886, 80.2387],
+            'Guindy': [13.0108, 80.2238],
+            'Kodambakkam': [13.0615, 80.2522],
+            'Mylapore': [13.0371, 80.2726],
+            'OMR': [12.9118, 80.2483],
+            'Porur': [13.0667, 80.1673],
+            'T. Nagar': [13.0425, 80.2379],
+            'Tambaram': [12.9349, 80.2290],
+            'Velachery': [12.9833, 80.2167]
+        };
+
+        // Get User's Location
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const userLocation = [
+                    position.coords.latitude,
+                    position.coords.longitude
+                ];
+
+                const destination = locations["{{ prediction }}"];
+
+                if (!destination) {
+                    alert("Location coordinates not found!");
+                    return;
+                }
+
+                // Add User Location Marker
+                L.marker(userLocation).addTo(map)
+                    .bindPopup("Your Current Location")
+                    .openPopup();
+
+                // Add Destination Marker
+                L.marker(destination).addTo(map)
+                    .bindPopup("Destination: {{ prediction }}")
+                    .openPopup();
+
+                // Routing Control
+                L.Routing.control({
+                    waypoints: [
+                        L.latLng(userLocation[0], userLocation[1]),
+                        L.latLng(destination[0], destination[1])
+                    ],
+                    routeWhileDragging: true,
+                    showAlternatives: true,
+                    createMarker: function(i, wp) {
+                        const iconUrl = i === 0 
+                            ? 'https://cdn.rawgit.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png'
+                            : 'https://cdn.rawgit.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png';
+                            
+                        return L.marker(wp.latLng, {
+                            icon: L.icon({
+                                iconUrl: iconUrl,
+                                iconSize: [25, 41],
+                                iconAnchor: [12, 41]
+                            })
+                        });
+                    }
+                }).addTo(map);
+            },
+            (error) => {
+                console.error("Location error:", error);
+                alert("Please enable location services and refresh the page");
+            },
+            { 
+                enableHighAccuracy: true, 
+                timeout: 10000, 
+                maximumAge: 0 
+            }
+        );
+    </script>
+
+    <!-- Buttons -->
+    <a href="{{ url_for('predict') }}" class="btn">🔄 Make Another Prediction</a>
+    <a href="{{ url_for('home') }}" class="btn">🏠 Back to Home</a>
+</body>
+</html>

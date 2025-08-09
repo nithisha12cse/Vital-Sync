@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}OTP Verification - Donor Connect{% endblock %}
+
+{% block content %}
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .otp-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: center;
+      width: 600px;
+      animation: fadeIn 1s ease-in-out;
+      position: relative;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      color: #b22222;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .otp-image {
+      width: 70%;
+      height:40%;
+      margin-bottom: 1rem;
+      align-items: center;
+      margin-left: 80px;
+    }
+
+    .otp-input {
+    width: 80%;
+    height: 50px;
+    font-size: 1.5rem;
+    text-align: center;
+    border: 2px solid #b22222;
+    border-radius: 10px;
+    margin: 10px 0;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+
+  .otp-input:focus {
+    outline: none;
+    border-color: #8b0000;
+  }
+    .verify-btn {
+      background: #b22222;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .verify-btn:hover {
+      background: #8b0000;
+    }
+
+    .resend-link {
+      margin-top: 1rem;
+      color: #7f8c8d;
+    }
+
+    .resend-link a {
+      color: #b22222;
+      font-weight: 500;
+      text-decoration: none;
+      transition: 0.3s ease;
+    }
+
+    .resend-link a:hover {
+      color: #8b0000;
+    }
+  </style>
+
+  <div class="otp-container">
+    <img src="{{ url_for('static', filename='images/otp.avif') }}" alt="OTP Icon" class="otp-image">
+    <h2>Account Verification</h2>
+    <p>Enter your OTP code below</p>
+
+      <form method="post" action="{{ url_for('verify_otp') }}">
+        <input type="text" name="otp" required class="otp-input"><br>
+        <input type="submit" value="Verify" class="verify-btn">
+      </form>
+      
+      <br>
+    
+   
+  
+  </div>
+{% endblock %}
